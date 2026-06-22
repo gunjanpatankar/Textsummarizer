@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summarize AI | Loading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030014;
+            --accent: #7000ff;
+            --glow: #ff00c8;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Syncopate', sans-serif;
+            overflow: hidden;
+        }
+
+        .light-source {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(112, 0, 255, 0.15) 0%, transparent 70%);
+            top: -200px;
+            left: -200px;
+            animation: moveLight 10s infinite alternate ease-in-out;
+        }
+
+        .stage {
+            position: relative;
+            z-index: 10;
+            perspective: 1000px;
+            text-align: center;
+        }
+
+        .title-wrap {
+            display: flex;
+            gap: 8px;
+            transform-style: preserve-3d;
+            animation: floatStage 4s infinite ease-in-out;
+        }
+
+        .letter {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 900;
+            color: white;
+            display: inline-block;
+            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+            animation: stretch 2s infinite ease-in-out;
+            transform-origin: bottom;
+        }
+
+        /* Wave Delays */
+        .letter:nth-child(1) { animation-delay: 0.1s; }
+        .letter:nth-child(2) { animation-delay: 0.2s; }
+        .letter:nth-child(3) { animation-delay: 0.3s; }
+        .letter:nth-child(4) { animation-delay: 0.4s; }
+        .letter:nth-child(5) { animation-delay: 0.5s; }
+        .letter:nth-child(6) { animation-delay: 0.6s; }
+        .letter:nth-child(7) { animation-delay: 0.7s; }
+        .letter:nth-child(8) { animation-delay: 0.8s; }
+        .letter:nth-child(9) { animation-delay: 0.9s; }
+
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: sonar 3s infinite;
+        }
+
+        .glass-loader {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-line {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--glow));
+            box-shadow: 0 0 15px var(--glow);
+            animation: fill 3s forwards cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        @keyframes stretch {
+            0%, 100% { transform: scaleY(1); filter: brightness(1); }
+            50% { transform: scaleY(1.4) translateY(-10px); filter: brightness(1.5) drop-shadow(0 0 15px var(--accent)); }
+        }
+
+        @keyframes moveLight {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(80vw, 80vh); }
+        }
+
+        @keyframes floatStage {
+            0%, 100% { transform: rotateX(10deg) rotateY(-5deg); }
+            50% { transform: rotateX(-10deg) rotateY(5deg); }
+        }
+
+        @keyframes sonar {
+            0% { width: 0; height: 0; opacity: 1; border-width: 4px; }
+            100% { width: 600px; height: 600px; opacity: 0; border-width: 1px; }
+        }
+
+        @keyframes fill { to { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="light-source"></div>
+    <div class="stage">
+        <div class="pulse-ring"></div>
+        <div class="title-wrap">
+            <span class="letter">S</span><span class="letter">U</span><span class="letter">M</span><span class="letter">M</span><span class="letter">A</span><span class="letter">R</span><span class="letter">I</span><span class="letter">Z</span><span class="letter">E</span>
+        </div>
+        <div class="glass-loader">
+            <div class="progress-line"></div>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            window.location.href = "/splash2/";
+        }, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload & Summarize | AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030014;
+            --accent: #7000ff;
+            --glow: #ff00c8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; min-height: 100vh;
+            background: var(--bg); color: white; font-family: 'Inter', sans-serif;
+            display: flex; justify-content: center; align-items: center; overflow-x: hidden;
+        }
+
+        /* --- Background --- */
+        .bg-visuals {
+            position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: -1;
+            filter: blur(80px); opacity: 0.5;
+        }
+        .orb { position: absolute; border-radius: 50%; animation: drift 20s infinite alternate ease-in-out; }
+        .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; }
+        .orb-2 { width: 350px; height: 350px; background: var(--glow); bottom: -50px; right: -50px; }
+
+        @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(100px, 50px) scale(1.1); } }
+
+        /* --- Main UI Card --- */
+        .container {
+            width: 90%; max-width: 600px; background: var(--glass);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); padding: 40px; border-radius: 32px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            animation: slideUpFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            position: relative;
+        }
+
+        h2 {
+            font-weight: 700; letter-spacing: -1px; margin: 0 0 10px 0;
+            font-size: 2rem; background: linear-gradient(to right, #fff, #a259ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: 30px; }
+
+        /* --- Custom Upload Zone --- */
+        .upload-zone {
+            width: 100%; padding: 40px 20px; border: 2px dashed var(--glass-border);
+            border-radius: 24px; background: rgba(0,0,0,0.2);
+            transition: 0.3s; cursor: pointer; text-align: center;
+            box-sizing: border-box;
+        }
+
+        .upload-zone:hover { border-color: var(--accent); background: rgba(112, 0, 255, 0.05); }
+
+        .upload-zone input[type="file"] { display: none; }
+
+        .file-label { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+
+        .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+        /* --- Controls --- */
+        .controls { display: flex; gap: 12px; margin-top: 25px; flex-wrap: wrap; }
+
+        select {
+            background: #1a162e; color: white; border: 1px solid var(--glass-border);
+            padding: 14px; border-radius: 14px; cursor: pointer; flex: 1; min-width: 120px;
+        }
+
+        button {
+            padding: 14px 25px; border-radius: 14px; font-weight: 600; 
+            cursor: pointer; transition: 0.3s; border: none; display: flex; 
+            align-items: center; justify-content: center; gap: 8px;
+        }
+
+        .btn-summarize { background: linear-gradient(135deg, var(--accent), #450099); color: white; flex: 2; min-width: 160px; }
+        .btn-clear { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.8); border: 1px solid var(--glass-border); flex: 1; }
+
+        button:hover { transform: translateY(-3px); }
+        .btn-summarize:hover { box-shadow: 0 10px 25px rgba(112, 0, 255, 0.4); }
+
+        /* --- Results & Audio --- */
+        .results {
+            margin-top: 35px; padding-top: 30px; border-top: 1px solid var(--glass-border);
+            animation: fadeIn 0.6s ease; text-align: left;
+        }
+
+        .summary-box {
+            background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px;
+            border-left: 4px solid var(--accent); line-height: 1.7; color: #ddd;
+        }
+
+        .audio-section {
+            margin-top: 20px; background: rgba(112, 0, 255, 0.05);
+            padding: 15px; border-radius: 15px; border: 1px solid rgba(112, 0, 255, 0.2);
+        }
+        audio { width: 100%; height: 35px; filter: invert(1) hue-rotate(180deg); opacity: 0.7; }
+
+        /* --- Loader --- */
+        #loader {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 0, 20, 0.9); border-radius: 32px; z-index: 20;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid var(--glass-border);
+            border-top: 3px solid var(--accent); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes slideUpFade { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-visuals">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="container">
+        <div id="loader">
+            <div class="spinner"></div>
+            <p style="letter-spacing: 1px; font-size: 0.9rem;">READING DOCUMENT...</p>
+        </div>
+
+        <h2>Upload File</h2>
+        <p class="subtitle">PDF, TXT, or DOCX supported</p>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm" onsubmit="showLoading()">
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                <div class="file-label">
+                    <span class="upload-icon">📁</span>
+                    <span id="file-name">Click or Drag to Upload</span>
+                    <span style="font-size: 0.7rem; color: #aaa;">Max size: 10MB</span>
+                </div>
+                <input type="file" name="file" id="fileInput" onchange="updateFileName()">
+            </div>
+            
+            <div class="controls">
+                <select name="length">
+                    <option value="short">⚡ Short</option>
+                    <option value="medium" selected>📝 Medium</option>
+                    <option value="long">📖 Long</option>
+                </select>
+
+                <button type="submit" class="btn-summarize">Summarize ✨</button>
+                <button type="button" class="btn-clear" onclick="clearUpload()">Clear</button>
+            </div>
+        </form>
+
+        {% if summary %}
+        <div class="results" id="resultsSection">
+            <h3 style="font-size: 0.8rem; text-transform: uppercase; color: var(--accent); margin-bottom: 15px; letter-spacing: 2px;">Document Summary</h3>
+            <div class="summary-box">
+                {{ summary }}
+            </div>
+
+            {% if audio_ready %}
+            <div class="audio-section">
+                <p style="font-size: 0.7rem; color: #aaa; margin: 0 0 10px 5px; text-transform: uppercase;">🎧 Audio Summary</p>
+                <audio controls>
+                    <source src="/static/summary.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function updateFileName() {
+            const input = document.getElementById('fileInput');
+            const nameDisplay = document.getElementById('file-name');
+            if (input.files.length > 0) {
+                nameDisplay.innerText = "Selected: " + input.files[0].name;
+                nameDisplay.style.color = "#7000ff";
+            }
+        }
+
+        function clearUpload() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('file-name').innerText = "Click or Drag to Upload";
+            document.getElementById('file-name').style.color = "white";
+            const results = document.getElementById('resultsSection');
+            if (results) results.style.display = 'none';
+        }
+
+        function showLoading() {
+            if(document.getElementById('fileInput').files.length > 0) {
+                document.getElementById('loader').style.display = 'flex';
+                document.getElementById('uploadForm').style.opacity = '0.2';
+            }
+        }
+    </script>
+
+</body>
+</html>
